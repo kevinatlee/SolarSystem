@@ -9,7 +9,7 @@ import { circularProvider } from '../orbits/circular'
 import { keplerianProvider } from '../orbits/keplerian'
 import { calculateSystemPositions } from '../orbits/system'
 import { rotationAngleAt } from '../simulation/rotation'
-import { sceneRadiusForBody } from '../visualization/bodyScale'
+import { satelliteDisplayOffset, sceneRadiusForBody } from '../visualization/bodyScale'
 import {
   toScenePosition,
   type BodySizeScaleId,
@@ -49,6 +49,7 @@ const toDisplayPositions = (
   positioned: Map<string, PositionedBody>,
   mode: VisualizationModeId,
   scale: DistanceScaleId,
+  bodySizeScale: BodySizeScaleId,
 ): Map<string, [number, number, number]> => {
   if (mode === 'lineup') return lineupPositions()
   const display = new Map<string, [number, number, number]>()
@@ -71,7 +72,17 @@ const toDisplayPositions = (
   if (moon && earth) {
     const local = moon.localPositionAu
     if (mode === 'keplerian' && scale === 'true-distance') {
-      display.set('moon', [earth[0] + local.x, earth[1] + local.z, earth[2] + local.y])
+      const parent = bodyById.get(moon.body.parentId!)!
+      const displayOffset = satelliteDisplayOffset(
+        { x: local.x, y: local.z, z: local.y },
+        sceneRadiusForBody(parent, mode, bodySizeScale),
+        sceneRadiusForBody(moon.body, mode, bodySizeScale),
+      )
+      display.set('moon', [
+        earth[0] + displayOffset.x,
+        earth[1] + displayOffset.y,
+        earth[2] + displayOffset.z,
+      ])
       return display
     }
     const length = Math.hypot(local.x, local.y, local.z) || 1
@@ -206,10 +217,11 @@ const CameraController = ({ selectedId, focusRequest, displayPositions, mode }: 
   )
 }
 
-const OrbitPaths = ({ timestampMs, mode, scale, positions, display }: {
+const OrbitPaths = ({ timestampMs, mode, scale, bodySizeScale, positions, display }: {
   timestampMs: number
   mode: VisualizationModeId
   scale: DistanceScaleId
+  bodySizeScale: BodySizeScaleId
   positions: Map<string, [number, number, number]>
   display: Exclude<OrbitDisplayId, 'off'>
 }) => {
@@ -223,7 +235,17 @@ const OrbitPaths = ({ timestampMs, mode, scale, positions, display }: {
       const local = provider.positionAt(body, sampleTimestamp)
       if (body.category === 'moon') {
         if (mode === 'keplerian' && scale === 'true-distance') {
-          points.push([parentPosition[0] + local.x, parentPosition[1] + local.z, parentPosition[2] + local.y])
+          const parent = bodyById.get(body.parentId!)!
+          const displayOffset = satelliteDisplayOffset(
+            { x: local.x, y: local.z, z: local.y },
+            sceneRadiusForBody(parent, mode, bodySizeScale),
+            sceneRadiusForBody(body, mode, bodySizeScale),
+          )
+          points.push([
+            parentPosition[0] + displayOffset.x,
+            parentPosition[1] + displayOffset.y,
+            parentPosition[2] + displayOffset.z,
+          ])
           continue
         }
         const length = Math.hypot(local.x, local.y, local.z) || 1
@@ -240,7 +262,7 @@ const OrbitPaths = ({ timestampMs, mode, scale, positions, display }: {
       }
     }
     return { id: body.id, points, isMoon: body.category === 'moon', color: body.visual.color }
-  }), [mode, positions, provider, scale, timestampMs])
+  }), [bodySizeScale, mode, positions, provider, scale, timestampMs])
 
   return <>{paths.map((path) => (
     <Line
@@ -261,8 +283,8 @@ const SceneContent = (props: SolarSystemSceneProps) => {
     [props.timestampMs, provider],
   )
   const displayPositions = useMemo(
-    () => toDisplayPositions(calculated, props.mode, props.distanceScale),
-    [calculated, props.distanceScale, props.mode],
+    () => toDisplayPositions(calculated, props.mode, props.distanceScale, props.bodySizeScale),
+    [calculated, props.bodySizeScale, props.distanceScale, props.mode],
   )
 
   return (
@@ -282,7 +304,7 @@ const SceneContent = (props: SolarSystemSceneProps) => {
         </>
       )}
       <Stars radius={80} depth={40} count={1800} factor={2.5} saturation={0.2} fade speed={0.25} />
-      {props.orbitDisplay !== 'off' && props.mode !== 'lineup' && <OrbitPaths timestampMs={props.timestampMs} mode={props.mode} scale={props.distanceScale} positions={displayPositions} display={props.orbitDisplay} />}
+      {props.orbitDisplay !== 'off' && props.mode !== 'lineup' && <OrbitPaths timestampMs={props.timestampMs} mode={props.mode} scale={props.distanceScale} bodySizeScale={props.bodySizeScale} positions={displayPositions} display={props.orbitDisplay} />}
       {CELESTIAL_BODIES.map((body) => (
         <BodyMesh key={body.id} body={body} position={displayPositions.get(body.id) ?? [0, 0, 0]} timestampMs={props.timestampMs} mode={props.mode} bodySizeScale={props.bodySizeScale} selected={props.selectedId === body.id} onSelect={props.onSelect} />
       ))}

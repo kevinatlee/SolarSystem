@@ -10,7 +10,7 @@
 
 ## Verification
 
-- `npm test`: 17/17 passing, including element-rate, mean-longitude phase, long-frame-gap, and body-scale policy regressions
+- `npm test`: 18/18 passing, including element-rate, mean-longitude phase, long-frame-gap, body-scale policy, and True Distance satellite-separation regressions
 - `npm run typecheck`: passing
 - `npm run build`: passing (expected Three.js bundle-size warning)
 - Browser smoke test: passing for all bidirectional speed presets, direction switching, out-of-range warning, and focus action; no runtime errors
@@ -22,7 +22,7 @@
 
 - AU/J2000-style ecliptic simulation data stays separate from scene scaling.
 - JPL approximate elements are educational, not ephemeris-grade; Moon elements are mean approximations.
-- Body radii are exaggerated outside lineup; lineup explicitly applies nonlinear radius compression. Moon orbital display radius is enlarged.
+- Body radii are exaggerated outside lineup; lineup explicitly applies nonlinear radius compression. Under True Distance, the Moon retains its physical simulation vector but may receive a visualization-only minimum display separation when enlarged body radii would overlap.
 - Camera focus eases to a body; persistent follow mode and high-volume instancing are future work.
 
 ## Pre-merge review corrections
@@ -45,3 +45,9 @@ Final review and hands-on interaction/container testing before squash merge. A s
 - Orbit display supports Off, subdued Unified colour, and tasteful Body colours.
 - Visualization-mode changes ease to appropriate camera presets; the Keplerian preset is angled over a subtle labelled J2000 ecliptic reference without changing true inclinations or exaggerating Z.
 - Verification: 17 tests, strict typecheck, and production build pass; local development HTTP smoke returns 200. Focused visual browser automation remains pending due to unavailable Browser control in this session.
+
+## Targeted True Distance satellite correction
+
+- Compact Earth/Moon rendering now derives a minimum visual satellite separation from their rendered radii plus a small gap, consistently for the marker and orbit path.
+- The Moon's `localPositionAu` remains the unmodified Keplerian parent-relative orbital result.
+- Verification: 18 tests, strict typecheck, and production build pass.
