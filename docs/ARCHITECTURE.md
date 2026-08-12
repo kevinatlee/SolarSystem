@@ -1,0 +1,32 @@
+# Architecture
+
+## Modules
+
+- `src/data`: typed physical, informational, visual, and J2000 orbital data.
+- `src/domain`: reusable celestial-body and vector contracts.
+- `src/math`: canonical conversions and Julian-date utilities.
+- `src/orbits`: interchangeable circular/Keplerian providers plus generic hierarchy composition.
+- `src/simulation`: the central timestamp/rate clock and deterministic rotation calculation.
+- `src/visualization`: mode definitions and AU-to-scene display transforms.
+- `src/scene`: React Three Fiber rendering, orbit paths, labels, selection, and camera controls.
+- `src/ui`: ordinary React control and information surfaces.
+
+## Simulation and coordinates
+
+The canonical state is a UTC timestamp in milliseconds. Each rendered update follows `timestamp → orbital provider → local position → hierarchy composition → visualization transform → Three.js`. Nothing increments a planet around its orbit, so pause, reversal, and arbitrary jumps do not accumulate drift.
+
+Astronomical distances and positions use AU; radii use km; orbital periods use days; rotation periods use hours; angles use radians. Planet vectors are heliocentric or parent-relative in an ecliptic/J2000-style frame. Scene axes map ecliptic `(x, y, z)` to Three.js `(x, z, y)`, making the ecliptic plane horizontal.
+
+## Orbital providers and hierarchy
+
+`OrbitalPositionProvider` accepts a typed body and timestamp and returns a parent-relative AU vector. The circular provider is deliberately illustrative. The Keplerian provider solves Kepler's equation, derives orbital-plane coordinates, and applies node/inclination/periapsis rotations. `calculateSystemPositions` composes any parent chain by stable ID; Earth/Moon is the first proof of this generic mechanism. A future Horizons, DE, or SPICE adapter can implement the same provider boundary.
+
+## Visualization and scale
+
+Modes choose the provider and layout intent. `toScenePosition` is the boundary where physical AU positions become view coordinates. Distance scale and body radius scale are independent: true-distance ratios can coexist with visible exaggerated bodies. The lineup bypasses orbital positions entirely and performs a display-only size layout.
+
+## Data sources and limits
+
+Planetary orbital elements and rates use JPL Solar System Dynamics, [Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html), Table 1 (1800–2050). Physical radii, rotation periods, and tilts are rounded from NASA/NSSDC planetary fact sheets. The Moon uses standard educational mean elements. Two-body elements omit perturbations and should never be presented as observation-grade coordinates.
+
+The visual layer updates only this small initial body set through React today. If catalogs reach hundreds or thousands of objects, migrate high-frequency body matrices to instancing and mutable render-loop buffers without changing the provider/domain boundaries.
