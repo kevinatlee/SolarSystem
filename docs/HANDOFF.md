@@ -4,6 +4,7 @@
 
 - Branch: `codex/initial-architecture`
 - Initial implementation commit: `4df27b2`
+- Latest visual-polish commit: `653436a`
 - Review: [PR #1](https://github.com/kevinatlee/SolarSystem/pull/1) (open, intentionally unmerged)
 - Initial vertical slice implemented: typed body catalog, circular and Keplerian providers, generic Earth/Moon hierarchy, deterministic clock/rotation, three visual modes, selection/details/focus, scale/orbit controls, responsive UI, tests, and Docker/nginx deployment.
 
