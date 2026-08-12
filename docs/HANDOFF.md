@@ -6,7 +6,7 @@
 - Initial implementation commit: `4df27b2`
 - Latest visual-polish commit: `653436a`
 - Review: [PR #1](https://github.com/kevinatlee/SolarSystem/pull/1) (open, intentionally unmerged)
-- Initial vertical slice implemented: typed body catalog, circular and Keplerian providers, generic Earth/Moon hierarchy, deterministic clock/rotation, three visual modes, selection/details/focus, scale/orbit controls, responsive UI, tests, and Docker/nginx deployment.
+- Initial vertical slice implemented: typed body catalog including Pluto, circular and Keplerian providers, generic Earth/Moon hierarchy, deterministic clock/rotation, three visual modes, selection/details/focus, scale/orbit controls, responsive UI, tests, and Docker/nginx deployment.
 
 ## Verification
 
@@ -51,3 +51,11 @@ Final review and hands-on interaction/container testing before squash merge. A s
 - Compact Earth/Moon rendering now derives a minimum visual satellite separation from their rendered radii plus a small gap, consistently for the marker and orbit path.
 - The Moon's `localPositionAu` remains the unmodified Keplerian parent-relative orbital result.
 - Verification: 18 tests, strict typecheck, and production build pass.
+
+## Pluto and hands-on transparency update
+
+- Pluto is a selectable dwarf planet with a Sun-parented fixed J2000 educational orbit, rotation, label, facts, and all three visualization-mode representations.
+- Pluto intentionally has no JPL fitted orbital rates; its source and period-based propagation are documented separately from the eight-planet 1800–2050 model.
+- Size Lineup now places the Moon next to Earth with radius-derived clearance.
+- Active Model dynamically lists the active mode's faithful geometry, readability adjustments, and JPL/Pluto data limitations.
+- Verification: 20 tests, strict typecheck, and production build pass.

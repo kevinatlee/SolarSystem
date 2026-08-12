@@ -4,7 +4,7 @@ SolarSystem makes the scale and motion of our planetary system approachable thro
 
 ## Current scope
 
-- Sun, eight planets, and Earth's Moon
+- Sun, eight planets, Pluto, and Earth's Moon
 - current-time initialization and arbitrary UTC date/time selection
 - play, pause, forward, reverse, speed presets, and reset to now
 - selectable bodies, educational facts, coordinates, and camera focus

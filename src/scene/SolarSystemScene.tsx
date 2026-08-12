@@ -10,6 +10,7 @@ import { keplerianProvider } from '../orbits/keplerian'
 import { calculateSystemPositions } from '../orbits/system'
 import { rotationAngleAt } from '../simulation/rotation'
 import { satelliteDisplayOffset, sceneRadiusForBody } from '../visualization/bodyScale'
+import { createLineupPositions } from '../visualization/lineup'
 import {
   toScenePosition,
   type BodySizeScaleId,
@@ -29,29 +30,13 @@ interface SolarSystemSceneProps {
   onSelect: (id: string) => void
 }
 
-const planetIds = CELESTIAL_BODIES.filter((body) => body.category !== 'moon').map((body) => body.id)
-
-const lineupPositions = (): Map<string, [number, number, number]> => {
-  const positions = new Map<string, [number, number, number]>()
-  let cursor = -14
-  planetIds.forEach((id) => {
-    const body = bodyById.get(id)!
-    const radius = sceneRadiusForBody(body, 'lineup', 'readable')
-    cursor += radius
-    positions.set(id, [cursor, 0, 0])
-    cursor += radius + (id === 'sun' ? 2.2 : 0.8)
-  })
-  positions.set('moon', [15.6, -0.25, 0])
-  return positions
-}
-
 const toDisplayPositions = (
   positioned: Map<string, PositionedBody>,
   mode: VisualizationModeId,
   scale: DistanceScaleId,
   bodySizeScale: BodySizeScaleId,
 ): Map<string, [number, number, number]> => {
-  if (mode === 'lineup') return lineupPositions()
+  if (mode === 'lineup') return createLineupPositions()
   const display = new Map<string, [number, number, number]>()
   positioned.forEach((entry) => {
     if (entry.body.category === 'moon') return

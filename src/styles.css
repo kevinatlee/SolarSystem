@@ -49,9 +49,12 @@ select:focus, input:focus { border-color: #5bb8d2; }
 .panel { background: var(--panel); border: 1px solid var(--line); box-shadow: 0 18px 50px rgba(0, 0, 0, .32); backdrop-filter: blur(16px); }
 .eyebrow { font: 9px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .17em; text-transform: uppercase; color: #6f839a; }
 
-.mode-card { position: absolute; left: 25px; top: 98px; z-index: 5; width: 224px; padding: 16px; border-radius: 9px; display: flex; flex-direction: column; gap: 5px; }
+.mode-card { position: absolute; left: 25px; top: 98px; z-index: 5; width: 282px; padding: 16px; border-radius: 9px; display: flex; flex-direction: column; gap: 5px; }
 .mode-card strong { font-size: 13px; }
 .mode-card small { color: var(--muted); font-size: 10px; line-height: 1.5; }
+.model-transparency { margin: 8px 0 0; padding: 9px 0 0 15px; border-top: 1px solid var(--line); color: #8fa2b7; font-size: 9px; line-height: 1.5; }
+.model-transparency li + li { margin-top: 3px; }
+.model-transparency li::marker { color: #6bbbd1; }
 .validity-warning { position: absolute; left: 25px; top: 207px; z-index: 5; width: 290px; padding: 11px 13px; border-color: rgba(244, 187, 91, .35); border-radius: 8px; color: #e6c98e; font-size: 10px; line-height: 1.5; }
 .ecliptic-key { position: absolute; left: 50%; top: 96px; z-index: 4; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; color: #60748a; font: 8px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
 .ecliptic-key span { width: 24px; height: 1px; background: #315779; box-shadow: 0 0 8px rgba(79, 130, 172, .35); }
@@ -97,7 +100,7 @@ select:focus, input:focus { border-color: #5bb8d2; }
   .view-actions { position: absolute; top: 83px; right: 12px; padding: 8px; background: rgba(4, 10, 20, .84); border: 1px solid var(--line); border-radius: 9px; backdrop-filter: blur(14px); }
   .brand small, .mode-tabs button small { display: none; }
   .info-panel { right: 12px; top: 132px; width: 244px; max-height: calc(100vh - 280px); }
-  .mode-card { left: 12px; top: 132px; width: 190px; }
+  .mode-card { left: 12px; top: 132px; width: 244px; }
   .ecliptic-key { top: 154px; }
   .validity-warning { left: 12px; top: 241px; width: 244px; }
   .time-controls { left: 12px; bottom: 12px; width: min(348px, calc(100vw - 24px)); }

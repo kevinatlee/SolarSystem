@@ -1,6 +1,6 @@
 # SolarSystem
 
-An interactive, browser-based 3D Solar System explorer. The initial milestone includes the Sun, eight planets, Earth's Moon, deterministic time controls, selection, camera focus, and three complementary views.
+An interactive, browser-based 3D Solar System explorer. The initial milestone includes the Sun, eight planets, Pluto, Earth's Moon, deterministic time controls, selection, camera focus, and three complementary views.
 
 The 3D view is an **educational Keplerian model**, not an authoritative ephemeris. See [project scope](docs/PROJECT.md) and [architecture](docs/ARCHITECTURE.md).
 

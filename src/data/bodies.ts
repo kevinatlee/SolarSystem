@@ -109,6 +109,22 @@ export const CELESTIAL_BODIES: readonly CelestialBody[] = [
     simplifiedOrbitRadius: 16.0, visual: { color: '#3159cf', accent: '#719aff' },
     description: 'The outermost major planet, an ice giant with supersonic winds and dark storms.',
   },
+  {
+    // NASA/NSSDC's J2000 mean elements: fixed educational elements, not the
+    // JPL 1800–2050 fitted-rate model used for the eight major planets.
+    id: 'pluto', name: 'Pluto', category: 'dwarf-planet', parentId: 'sun', radiusKm: 1_188.3,
+    massKg: 1.303e22, siderealRotationPeriodHours: -153.2928, axialTiltRad: degreesToRadians(119.6),
+    orbit: {
+      semiMajorAxisAu: 39.48168677, eccentricity: 0.24880766,
+      inclinationRad: degreesToRadians(17.14175),
+      longitudeAscendingNodeRad: degreesToRadians(110.30347),
+      argumentPeriapsisRad: degreesToRadians(113.76329),
+      meanAnomalyAtEpochRad: degreesToRadians(14.86205),
+      epochJulianDate: J2000_JULIAN_DATE, orbitalPeriodDays: 90_560,
+    },
+    simplifiedOrbitRadius: 18.3, visual: { color: '#b48d79', accent: '#eed0b7' },
+    description: 'A dwarf planet in the Kuiper Belt with a highly inclined, eccentric orbit and a binary-like relationship with Charon.',
+  },
 ] as const
 
 export const bodyById = new Map(CELESTIAL_BODIES.map((body) => [body.id, body]))

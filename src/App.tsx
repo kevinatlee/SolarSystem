@@ -15,6 +15,35 @@ import {
   type VisualizationModeId,
 } from './visualization/modes'
 
+const modelTransparency = (
+  mode: VisualizationModeId,
+  distanceScale: DistanceScaleId,
+  bodySizeScale: BodySizeScaleId,
+): readonly string[] => {
+  if (mode === 'simplified') {
+    return [
+      'Circular, coplanar orbital paths.',
+      'Orbital spacing and body sizes are compressed for readability.',
+      'Moon orbit is enlarged for visibility.',
+      'Pluto uses fixed J2000 educational elements.',
+    ]
+  }
+  if (mode === 'lineup') {
+    return [
+      'Orbital locations and distances are intentionally ignored.',
+      'Bodies are side-by-side with nonlinear size compression.',
+      'Moon is placed beside Earth for comparison.',
+    ]
+  }
+  return [
+    'Keplerian eccentricities and inclinations are shown at true geometry.',
+    distanceScale === 'true-distance' ? 'Orbital-distance ratios are preserved.' : 'Displayed orbital spacing is compressed.',
+    bodySizeScale === 'compact' ? 'Compact bodies are enlarged but orbit-safe.' : 'Readable body sizes are intentionally enlarged.',
+    distanceScale === 'true-distance' ? 'Moon display separation may expand to clear enlarged spheres.' : 'Moon orbit is enlarged for visibility.',
+    'Eight planets use JPL fitted elements (1800–2050); Pluto uses fixed J2000 elements.',
+  ]
+}
+
 export const App = () => {
   const clock = useSimulationClock()
   const [mode, setMode] = useState<VisualizationModeId>('simplified')
@@ -24,6 +53,7 @@ export const App = () => {
   const [selectedId, setSelectedId] = useState<string | null>('earth')
   const [focusRequest, setFocusRequest] = useState(0)
   const activeMode = VISUALIZATION_MODES.find((item) => item.id === mode)!
+  const transparencyNotes = modelTransparency(mode, distanceScale, bodySizeScale)
   const positions = useMemo(
     () => calculateSystemPositions(CELESTIAL_BODIES, clock.timestampMs, mode === 'keplerian' ? keplerianProvider : circularProvider),
     [clock.timestampMs, mode],
@@ -83,6 +113,9 @@ export const App = () => {
           <span className="eyebrow">Active model</span>
           <strong>{activeMode.label}</strong>
           <small>{activeMode.description}</small>
+          <ul className="model-transparency" aria-label="Current view assumptions">
+            {transparencyNotes.map((note) => <li key={note}>{note}</li>)}
+          </ul>
         </div>
         {isOutsideKeplerianRange && (
           <div className="validity-warning panel" role="status">
