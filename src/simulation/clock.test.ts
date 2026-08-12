@@ -13,4 +13,7 @@ describe('simulation clock', () => {
   it('supports reverse time', () => {
     expect(advanceSimulationClock(clock({ rate: -10 }), 250).timestampMs).toBe(-1_500)
   })
+  it('preserves a long frame gap at accelerated simulation rates', () => {
+    expect(advanceSimulationClock(clock({ rate: 86_400 }), 5_000).timestampMs).toBe(432_001_000)
+  })
 })

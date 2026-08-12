@@ -1,7 +1,7 @@
 import { Html, Line, OrbitControls, Stars } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
-import type { Group, Mesh } from 'three'
+import type { Mesh } from 'three'
 import { Vector3 } from 'three'
 import { CELESTIAL_BODIES, bodyById } from '../data/bodies'
 import type { CelestialBody, PositionedBody, Vector3Au } from '../domain/celestial'
@@ -151,23 +151,46 @@ const CameraController = ({ selectedId, focusRequest, displayPositions, mode }: 
   const { camera } = useThree()
   const target = useRef(new Vector3())
   const desiredCamera = useRef(new Vector3())
+  const isFocusing = useRef(false)
+  const handledFocusRequest = useRef(0)
 
   useEffect(() => {
+    if (focusRequest === 0 || focusRequest === handledFocusRequest.current) return
+    handledFocusRequest.current = focusRequest
     const point = selectedId ? displayPositions.get(selectedId) : undefined
     const nextTarget = point ? new Vector3(...point) : new Vector3(0, 0, 0)
     const distance = selectedId ? (mode === 'lineup' ? 5 : 4) : (mode === 'lineup' ? 31 : 23)
     target.current.copy(nextTarget)
     desiredCamera.current.set(nextTarget.x + distance * 0.48, nextTarget.y + distance * 0.48, nextTarget.z + distance)
-  }, [camera, displayPositions, focusRequest, mode, selectedId])
+    isFocusing.current = true
+  }, [displayPositions, focusRequest, mode, selectedId])
 
   useFrame(() => {
-    if (!controls.current) return
+    if (!controls.current || !isFocusing.current) return
     controls.current.target.lerp(target.current, 0.075)
-    if (focusRequest > 0) camera.position.lerp(desiredCamera.current, 0.06)
+    camera.position.lerp(desiredCamera.current, 0.06)
     controls.current.update()
+    if (
+      controls.current.target.distanceTo(target.current) < 0.01 &&
+      camera.position.distanceTo(desiredCamera.current) < 0.02
+    ) {
+      controls.current.target.copy(target.current)
+      camera.position.copy(desiredCamera.current)
+      controls.current.update()
+      isFocusing.current = false
+    }
   })
 
-  return <OrbitControls ref={controls} enableDamping dampingFactor={0.06} minDistance={1.5} maxDistance={100} />
+  return (
+    <OrbitControls
+      ref={controls}
+      enableDamping
+      dampingFactor={0.06}
+      minDistance={1.5}
+      maxDistance={100}
+      onStart={() => { isFocusing.current = false }}
+    />
+  )
 }
 
 const OrbitPaths = ({ timestampMs, mode, scale, positions }: {

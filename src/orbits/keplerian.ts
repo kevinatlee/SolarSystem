@@ -1,8 +1,9 @@
 import type { CelestialBody, OrbitalElements, Vector3Au } from '../domain/celestial'
 import { timestampToJulianDate } from '../math/julian'
-import { DAYS_PER_JULIAN_CENTURY, normalizeRadians } from '../math/units'
+import { normalizeRadians } from '../math/units'
 import type { OrbitalPositionProvider } from './provider'
 import { ZERO_VECTOR } from './provider'
+import { propagateOrbitalElements } from './propagation'
 
 export const solveEccentricAnomaly = (
   meanAnomalyRad: number,
@@ -26,31 +27,12 @@ export const solveEccentricAnomaly = (
   throw new Error('Kepler equation did not converge')
 }
 
-const elementsAt = (elements: OrbitalElements, julianDate: number): OrbitalElements => {
-  const centuries = (julianDate - elements.epochJulianDate) / DAYS_PER_JULIAN_CENTURY
-  const rates = elements.ratesPerJulianCentury
-  if (!rates) return elements
-  return {
-    ...elements,
-    semiMajorAxisAu: elements.semiMajorAxisAu + (rates.semiMajorAxisAu ?? 0) * centuries,
-    eccentricity: elements.eccentricity + (rates.eccentricity ?? 0) * centuries,
-    inclinationRad: elements.inclinationRad + (rates.inclinationRad ?? 0) * centuries,
-    longitudeAscendingNodeRad:
-      elements.longitudeAscendingNodeRad + (rates.longitudeAscendingNodeRad ?? 0) * centuries,
-    argumentPeriapsisRad:
-      elements.argumentPeriapsisRad + (rates.argumentPeriapsisRad ?? 0) * centuries,
-  }
-}
-
 export const keplerianPositionAtJulianDate = (
   sourceElements: OrbitalElements,
   julianDate: number,
 ): Vector3Au => {
-  const elements = elementsAt(sourceElements, julianDate)
-  const elapsedDays = julianDate - elements.epochJulianDate
-  const meanMotion = (Math.PI * 2) / elements.orbitalPeriodDays
-  const meanAnomaly = elements.meanAnomalyAtEpochRad + meanMotion * elapsedDays
-  const eccentricAnomaly = solveEccentricAnomaly(meanAnomaly, elements.eccentricity)
+  const elements = propagateOrbitalElements(sourceElements, julianDate)
+  const eccentricAnomaly = solveEccentricAnomaly(elements.meanAnomalyRad, elements.eccentricity)
 
   const xOrbital = elements.semiMajorAxisAu * (Math.cos(eccentricAnomaly) - elements.eccentricity)
   const yOrbital =

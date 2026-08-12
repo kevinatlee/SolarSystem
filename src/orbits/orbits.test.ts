@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CelestialBody, OrbitalElements } from '../domain/celestial'
-import { J2000_JULIAN_DATE } from '../math/julian'
-import { circularPosition } from './circular'
+import { J2000_JULIAN_DATE, julianDateToTimestamp } from '../math/julian'
+import { circularPosition, circularProvider } from './circular'
 import { keplerianPositionAtJulianDate, solveEccentricAnomaly } from './keplerian'
 import { calculateSystemPositions } from './system'
 
@@ -37,6 +37,32 @@ describe('orbital math', () => {
     const position = keplerianPositionAtJulianDate(inclined, J2000_JULIAN_DATE + 2.5)
     expect(position.y).toBeCloseTo(0, 10)
     expect(position.z).toBeCloseTo(2, 10)
+  })
+
+  it('propagates mean anomaly from an element rate when supplied', () => {
+    const rateDriven = {
+      ...circularElements,
+      orbitalPeriodDays: 36_525,
+      ratesPerJulianCentury: { meanAnomalyRad: Math.PI / 2 },
+    }
+    const position = keplerianPositionAtJulianDate(rateDriven, J2000_JULIAN_DATE + 36_525)
+    expect(position.x).toBeCloseTo(0, 10)
+    expect(position.y).toBeCloseTo(2, 10)
+  })
+
+  it('uses mean longitude rather than mean anomaly as simplified phase', () => {
+    const oriented: CelestialBody = {
+      id: 'oriented', name: 'Oriented', category: 'planet', radiusKm: 1,
+      orbit: {
+        ...circularElements,
+        argumentPeriapsisRad: Math.PI / 2,
+        longitudeAscendingNodeRad: Math.PI / 2,
+      },
+      visual: { color: '#fff', accent: '#fff' }, description: '',
+    }
+    const position = circularProvider.positionAt(oriented, julianDateToTimestamp(J2000_JULIAN_DATE))
+    expect(position.x).toBeCloseTo(-2, 10)
+    expect(position.y).toBeCloseTo(0, 10)
   })
 
   it('calculates circular motion and period repetition', () => {

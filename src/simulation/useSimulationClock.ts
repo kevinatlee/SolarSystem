@@ -16,7 +16,7 @@ export const useSimulationClock = (): SimulationClockController => {
     let frameId = 0
     const frame = (time: number) => {
       if (lastFrame.current !== null) {
-        const delta = Math.min(time - lastFrame.current, 250)
+        const delta = time - lastFrame.current
         setClock((current) => advanceSimulationClock(current, delta))
       }
       lastFrame.current = time

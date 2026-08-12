@@ -3,6 +3,7 @@ import { timestampToJulianDate } from '../math/julian'
 import { normalizeRadians } from '../math/units'
 import type { OrbitalPositionProvider } from './provider'
 import { ZERO_VECTOR } from './provider'
+import { propagateOrbitalElements } from './propagation'
 
 export const circularPosition = (
   radius: number,
@@ -19,12 +20,11 @@ export const circularProvider: OrbitalPositionProvider = {
   label: 'Simplified circular model',
   positionAt(body: CelestialBody, timestampMs: number): Vector3Au {
     if (!body.orbit) return ZERO_VECTOR
-    const elapsedDays = timestampToJulianDate(timestampMs) - body.orbit.epochJulianDate
-    return circularPosition(
-      body.orbit.semiMajorAxisAu,
-      body.orbit.orbitalPeriodDays,
-      elapsedDays,
-      body.orbit.meanAnomalyAtEpochRad,
-    )
+    const elements = propagateOrbitalElements(body.orbit, timestampToJulianDate(timestampMs))
+    const meanLongitude =
+      elements.meanAnomalyRad +
+      elements.argumentPeriapsisRad +
+      elements.longitudeAscendingNodeRad
+    return circularPosition(elements.semiMajorAxisAu, elements.orbitalPeriodDays, 0, meanLongitude)
   },
 }

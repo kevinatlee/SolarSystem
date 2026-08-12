@@ -1,14 +1,23 @@
 import type { SimulationClockController } from '../simulation/useSimulationClock'
 
-const SPEEDS = [
-  { value: -2_592_000, label: 'Reverse month / sec' },
-  { value: -86_400, label: 'Reverse day / sec' },
-  { value: 1, label: 'Real time' },
-  { value: 3_600, label: 'Hour / sec' },
-  { value: 86_400, label: 'Day / sec' },
-  { value: 2_592_000, label: 'Month / sec' },
-  { value: 31_557_600, label: 'Year / sec' },
+const SPEED_MAGNITUDES = [
+  { value: 1, label: 'real time' },
+  { value: 3_600, label: 'hour / sec' },
+  { value: 86_400, label: 'day / sec' },
+  { value: 2_592_000, label: 'month / sec' },
+  { value: 31_557_600, label: 'year / sec' },
 ] as const
+
+const SPEEDS = [
+  ...[...SPEED_MAGNITUDES].reverse().map((speed) => ({
+    value: -speed.value,
+    label: `Reverse ${speed.label}`,
+  })),
+  ...SPEED_MAGNITUDES.map((speed) => ({
+    value: speed.value,
+    label: speed.value === 1 ? 'Real time' : `Forward ${speed.label}`,
+  })),
+]
 
 const toDateTimeLocal = (timestampMs: number): string => {
   const date = new Date(timestampMs)

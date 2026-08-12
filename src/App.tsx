@@ -22,6 +22,9 @@ export const App = () => {
     [clock.timestampMs, mode],
   )
   const selected = selectedId ? positions.get(selectedId) : undefined
+  const simulationYear = new Date(clock.timestampMs).getUTCFullYear()
+  const isOutsideKeplerianRange =
+    mode === 'keplerian' && (simulationYear < 1800 || simulationYear > 2050)
 
   return (
     <main className="app-shell">
@@ -49,6 +52,11 @@ export const App = () => {
           <strong>{activeMode.label}</strong>
           <small>{activeMode.description}</small>
         </div>
+        {isOutsideKeplerianRange && (
+          <div className="validity-warning panel" role="status">
+            JPL planetary elements are fitted for 1800–2050. Outside that range, this educational model may be substantially less accurate.
+          </div>
+        )}
         <div className="scene-hint">Drag to orbit · Scroll to zoom · Click a body</div>
         <TimeControls clock={clock} />
         {selected && <InfoPanel positioned={selected} onClose={() => setSelectedId(null)} onFocus={() => setFocusRequest((value) => value + 1)} />}
