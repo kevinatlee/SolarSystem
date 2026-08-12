@@ -9,10 +9,11 @@
 
 ## Verification
 
-- `npm test`: 15/15 passing, including element-rate, mean-longitude phase, and long-frame-gap regressions
+- `npm test`: 17/17 passing, including element-rate, mean-longitude phase, long-frame-gap, and body-scale policy regressions
 - `npm run typecheck`: passing
 - `npm run build`: passing (expected Three.js bundle-size warning)
 - Browser smoke test: passing for all bidirectional speed presets, direction switching, out-of-range warning, and focus action; no runtime errors
+- Latest visual-polish browser automation: unavailable in the current agent session because the in-app Browser control runtime was not exposed; local development HTTP smoke returned 200. Hands-on verification remains required for lineup lighting, True Distance inner bodies, orbit display states, and angled inclination presentation.
 - Production preview: root and direct `/explore/earth` navigation both returned HTTP 200
 - Docker: execution not available because the host has no `docker` command; Dockerfile, Compose, nginx health endpoint, and SPA fallback were inspected but not executed
 
@@ -35,3 +36,11 @@
 ## Recommended next task
 
 Final review and hands-on interaction/container testing before squash merge. A subsequent visual milestone can add better procedural materials and camera-follow behavior without changing the simulation layer.
+
+## Hands-on visual review polish
+
+- Size Lineup uses neutral hemisphere/key/fill lighting so every body remains evenly legible and three-dimensional.
+- Body size is an explicit presentation control; True Distance selects the compact orbit-safe policy by default while retaining readable exaggeration as an option.
+- Orbit display supports Off, subdued Unified colour, and tasteful Body colours.
+- Visualization-mode changes ease to appropriate camera presets; the Keplerian preset is angled over a subtle labelled J2000 ecliptic reference without changing true inclinations or exaggerating Z.
+- Verification: 17 tests, strict typecheck, and production build pass; local development HTTP smoke returns 200. Focused visual browser automation remains pending due to unavailable Browser control in this session.

@@ -7,15 +7,22 @@ import { SolarSystemScene } from './scene/SolarSystemScene'
 import { useSimulationClock } from './simulation/useSimulationClock'
 import { InfoPanel } from './ui/InfoPanel'
 import { TimeControls } from './ui/TimeControls'
-import { VISUALIZATION_MODES, type DistanceScaleId, type VisualizationModeId } from './visualization/modes'
+import {
+  VISUALIZATION_MODES,
+  type BodySizeScaleId,
+  type DistanceScaleId,
+  type OrbitDisplayId,
+  type VisualizationModeId,
+} from './visualization/modes'
 
 export const App = () => {
   const clock = useSimulationClock()
   const [mode, setMode] = useState<VisualizationModeId>('simplified')
   const [distanceScale, setDistanceScale] = useState<DistanceScaleId>('compressed')
+  const [bodySizeScale, setBodySizeScale] = useState<BodySizeScaleId>('readable')
+  const [orbitDisplay, setOrbitDisplay] = useState<OrbitDisplayId>('unified')
   const [selectedId, setSelectedId] = useState<string | null>('earth')
   const [focusRequest, setFocusRequest] = useState(0)
-  const [showOrbits, setShowOrbits] = useState(true)
   const activeMode = VISUALIZATION_MODES.find((item) => item.id === mode)!
   const positions = useMemo(
     () => calculateSystemPositions(CELESTIAL_BODIES, clock.timestampMs, mode === 'keplerian' ? keplerianProvider : circularProvider),
@@ -38,15 +45,40 @@ export const App = () => {
           ))}
         </nav>
         <div className="view-actions">
-          {mode !== 'lineup' && <select value={distanceScale} onChange={(event) => setDistanceScale(event.target.value as DistanceScaleId)} aria-label="Distance scale">
-            <option value="compressed">Compressed distance</option>
-            <option value="true-distance">True distance ratio</option>
-          </select>}
-          <button className={showOrbits ? 'toggle active' : 'toggle'} onClick={() => setShowOrbits((visible) => !visible)}>Orbits</button>
+          {mode !== 'lineup' && (
+            <>
+              <label className="select-control">
+                <span>Distance</span>
+                <select value={distanceScale} onChange={(event) => {
+                  const nextScale = event.target.value as DistanceScaleId
+                  setDistanceScale(nextScale)
+                  if (nextScale === 'true-distance') setBodySizeScale('compact')
+                }} aria-label="Distance scale">
+                  <option value="compressed">Compressed</option>
+                  <option value="true-distance">True ratio</option>
+                </select>
+              </label>
+              <label className="select-control">
+                <span>Body size</span>
+                <select value={bodySizeScale} onChange={(event) => setBodySizeScale(event.target.value as BodySizeScaleId)} aria-label="Body size">
+                  <option value="readable">Readable · exaggerated</option>
+                  <option value="compact">Compact · orbit-safe</option>
+                </select>
+              </label>
+              <label className="select-control">
+                <span>Orbits</span>
+                <select value={orbitDisplay} onChange={(event) => setOrbitDisplay(event.target.value as OrbitDisplayId)} aria-label="Orbit display">
+                  <option value="off">Off</option>
+                  <option value="unified">Unified colour</option>
+                  <option value="body-colors">Body colours</option>
+                </select>
+              </label>
+            </>
+          )}
         </div>
       </header>
       <section className="viewport" aria-label="Interactive Solar System scene">
-        <SolarSystemScene timestampMs={clock.timestampMs} mode={mode} distanceScale={distanceScale} selectedId={selectedId} focusRequest={focusRequest} showOrbits={showOrbits} onSelect={setSelectedId} />
+        <SolarSystemScene timestampMs={clock.timestampMs} mode={mode} distanceScale={distanceScale} bodySizeScale={bodySizeScale} selectedId={selectedId} focusRequest={focusRequest} orbitDisplay={orbitDisplay} onSelect={setSelectedId} />
         <div className="mode-card panel">
           <span className="eyebrow">Active model</span>
           <strong>{activeMode.label}</strong>
@@ -55,6 +87,11 @@ export const App = () => {
         {isOutsideKeplerianRange && (
           <div className="validity-warning panel" role="status">
             JPL planetary elements are fitted for 1800–2050. Outside that range, this educational model may be substantially less accurate.
+          </div>
+        )}
+        {mode === 'keplerian' && (
+          <div className="ecliptic-key" aria-label="J2000 ecliptic reference">
+            <span /> J2000 ecliptic reference plane · inclinations shown at true scale
           </div>
         )}
         <div className="scene-hint">Drag to orbit · Scroll to zoom · Click a body</div>

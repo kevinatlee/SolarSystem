@@ -2,6 +2,8 @@ import type { Vector3Au } from '../domain/celestial'
 
 export type VisualizationModeId = 'simplified' | 'lineup' | 'keplerian'
 export type DistanceScaleId = 'compressed' | 'true-distance'
+export type BodySizeScaleId = 'readable' | 'compact'
+export type OrbitDisplayId = 'off' | 'unified' | 'body-colors'
 
 export interface VisualizationMode {
   id: VisualizationModeId

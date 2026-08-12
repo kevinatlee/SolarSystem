@@ -38,13 +38,11 @@ button { cursor: pointer; }
 .mode-tabs button.active { color: #f8fbff; border-color: var(--cyan); background: linear-gradient(180deg, transparent, rgba(74, 197, 226, .08)); }
 .mode-tabs button:hover { color: #fff; }
 
-.view-actions { justify-self: end; display: flex; gap: 8px; }
+.view-actions { justify-self: end; display: flex; align-items: center; gap: 7px; }
+.select-control { display: flex; flex-direction: column; gap: 3px; color: #60748a; font: 8px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.select-control select { min-width: 112px; padding: 6px 8px; text-transform: none; letter-spacing: 0; }
 select, input { background: rgba(14, 27, 45, .92); border: 1px solid var(--line); border-radius: 7px; padding: 9px 11px; font-size: 11px; outline: none; }
 select:focus, input:focus { border-color: #5bb8d2; }
-.toggle { background: transparent; border: 1px solid var(--line); padding: 8px 12px; border-radius: 7px; color: var(--muted); font-size: 11px; }
-.toggle::before { content: '○'; padding-right: 6px; }
-.toggle.active { color: var(--cyan); border-color: rgba(129, 228, 255, .4); }
-.toggle.active::before { content: '●'; }
 
 .viewport { position: absolute; inset: 0; }
 .viewport canvas { touch-action: none; }
@@ -55,6 +53,8 @@ select:focus, input:focus { border-color: #5bb8d2; }
 .mode-card strong { font-size: 13px; }
 .mode-card small { color: var(--muted); font-size: 10px; line-height: 1.5; }
 .validity-warning { position: absolute; left: 25px; top: 207px; z-index: 5; width: 290px; padding: 11px 13px; border-color: rgba(244, 187, 91, .35); border-radius: 8px; color: #e6c98e; font-size: 10px; line-height: 1.5; }
+.ecliptic-key { position: absolute; left: 50%; top: 96px; z-index: 4; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; color: #60748a; font: 8px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.ecliptic-key span { width: 24px; height: 1px; background: #315779; box-shadow: 0 0 8px rgba(79, 130, 172, .35); }
 .scene-hint { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); color: #5d6d81; z-index: 4; font: 9px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
 
 .time-controls { position: absolute; left: 25px; bottom: 25px; z-index: 6; width: 348px; border-radius: 10px; padding: 16px; }
@@ -94,10 +94,11 @@ select:focus, input:focus { border-color: #5bb8d2; }
   .topbar { grid-template-columns: auto 1fr; padding: 0 14px; }
   .mode-tabs { justify-self: end; }
   .mode-tabs button { min-width: 80px; padding-inline: 7px; }
-  .view-actions { position: absolute; top: 83px; right: 12px; }
+  .view-actions { position: absolute; top: 83px; right: 12px; padding: 8px; background: rgba(4, 10, 20, .84); border: 1px solid var(--line); border-radius: 9px; backdrop-filter: blur(14px); }
   .brand small, .mode-tabs button small { display: none; }
   .info-panel { right: 12px; top: 132px; width: 244px; max-height: calc(100vh - 280px); }
   .mode-card { left: 12px; top: 132px; width: 190px; }
+  .ecliptic-key { top: 154px; }
   .validity-warning { left: 12px; top: 241px; width: 244px; }
   .time-controls { left: 12px; bottom: 12px; width: min(348px, calc(100vw - 24px)); }
   .scene-hint, .disclaimer { display: none; }
@@ -109,8 +110,11 @@ select:focus, input:focus { border-color: #5bb8d2; }
   .mode-tabs { width: 100%; }
   .mode-tabs button { flex: 1; min-width: 0; font-size: 10px; }
   .view-actions { top: 73px; }
-  .view-actions select { display: none; }
+  .view-actions { left: 12px; right: 12px; overflow-x: auto; }
+  .select-control { flex: 1; min-width: 118px; }
+  .select-control select { width: 100%; min-width: 0; }
   .mode-card { display: none; }
+  .ecliptic-key { display: none; }
   .validity-warning { top: 115px; width: calc(100vw - 24px); }
   .info-panel { inset: auto 12px 158px 12px; width: auto; max-height: 38vh; }
 }

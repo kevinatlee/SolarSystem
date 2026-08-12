@@ -23,7 +23,9 @@ Astronomical distances and positions use AU; radii use km; orbital periods use d
 
 ## Visualization and scale
 
-Modes choose the provider and layout intent. `toScenePosition` is the boundary where physical AU positions become view coordinates. Distance scale and body radius scale are independent: true-distance ratios can coexist with visible exaggerated bodies. The lineup bypasses orbital positions entirely and performs a display-only size layout.
+Modes choose the provider and layout intent. `toScenePosition` is the boundary where physical AU positions become view coordinates. Distance scale and body radius scale are independent controls with separate calculations: true-distance ratios can coexist with either readable exaggerated bodies or an orbit-safe compact presentation. Selecting true distance chooses compact bodies by default, while the explicit body-size control keeps the exaggerated option available. True-distance mode also retains the Moon's physical parent-relative distance instead of its educational orbit enlargement. The lineup bypasses orbital positions entirely, performs a display-only size layout, and uses neutral presentation lighting rather than the orbital Sun light.
+
+Orbit paths are a presentation concern with off, subdued unified-colour, and tasteful body-colour states. The Keplerian scene retains true orbital inclination, an angled camera, and a subtle labelled J2000 ecliptic reference plane; vertical geometry is not exaggerated.
 
 ## Data sources and limits
 
